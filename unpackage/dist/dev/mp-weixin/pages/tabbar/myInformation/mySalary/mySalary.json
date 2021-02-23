@@ -1,0 +1,10 @@
+{
+  "navigationBarTitleText": "我的工资条",
+  "enablePullDownRefresh": false,
+  "usingComponents": {
+    "uni-title": "/components/uni-title/uni-title",
+    "uni-icons": "/components/uni-icons/uni-icons",
+    "uni-list": "/components/uni-list/uni-list",
+    "uni-list-item": "/components/uni-list-item/uni-list-item"
+  }
+}

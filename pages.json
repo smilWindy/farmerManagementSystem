@@ -1,0 +1,259 @@
+{
+	"pages": [
+        {
+            "path" : "pages/login/login",
+            "style" :                                                                                    
+            {
+                "navigationBarTitleText": "用户登录",
+                "enablePullDownRefresh": false
+            }
+            
+        }
+        ,{
+            "path" : "pages/init/init",
+            "style" :                                                                                    
+            {
+                "navigationBarTitleText": "用户注册",
+                "enablePullDownRefresh": false,
+				"app-plus": {
+					"titleNView": {
+						"buttons": [{
+							"text": "\ue534",
+							"fontSrc": "/static/uni.ttf",
+							"fontSize": "22px",
+							"color": "#FFFFFF"
+						}]
+					}
+				}
+            }
+            
+        }
+        ,{
+            "path" : "pages/tabbar/workStation/workStation",
+            "style" :                                                                                    
+            {
+                "navigationBarTitleText": "工作台",
+                "enablePullDownRefresh": false
+            }
+            
+        }
+        ,{
+            "path" : "pages/tabbar/myInformation/myInformation",
+            "style" :                                                                                    
+            {
+                "navigationBarTitleText": "个人中心",
+                "enablePullDownRefresh": false
+				// "navigationStyle":"custom"  //禁用uni-app默认的头部导航
+            }
+            
+        }
+        ,{
+            "path" : "pages/enterProject/enterProject",
+            "style" :                                                                                    
+            {
+                "navigationBarTitleText": "进场人员信息登记",
+                "enablePullDownRefresh": false
+            }
+            
+        }
+        ,{
+            "path" : "pages/enterProject/realNameAuthentication/realNameAuthentication",
+            "style" :                                                                                    
+            {
+                "navigationBarTitleText": "实名认证",
+                "enablePullDownRefresh": false
+            }
+            
+        }
+        ,{
+            "path" : "pages/tabbar/workStation/workAttendence/workAttendence",
+            "style" :                                                                                    
+            {
+                "navigationBarTitleText": "考勤打卡",
+                "enablePullDownRefresh": false
+            }
+            
+        }
+        ,{
+            "path" : "pages/tabbar/workStation/oAApproval/oAApproval",
+            "style" :                                                                                    
+            {
+                "navigationBarTitleText": "OA审批",
+                "enablePullDownRefresh": false
+            }
+            
+        }
+        ,{
+            "path" : "pages/tabbar/workStation/askForLeave/askForLeave",
+            "style" :                                                                                    
+            {
+                "navigationBarTitleText": "提交请假申请",
+                "enablePullDownRefresh": false
+            }
+            
+        }
+        ,{
+            "path" : "pages/tabbar/workStation/overWork/overWork",
+            "style" :                                                                                    
+            {
+                "navigationBarTitleText": "加班申请",
+                "enablePullDownRefresh": false
+            }
+            
+        }
+        ,{
+            "path" : "pages/tabbar/myInformation/myAttendence/myAttendence",
+            "style" :                                                                                    
+            {
+                "navigationBarTitleText": "我的考勤",
+                "enablePullDownRefresh": false
+            }
+            
+        }
+        ,{
+            "path" : "pages/tabbar/myInformation/mySalary/mySalary",
+            "style" :                                                                                    
+            {
+                "navigationBarTitleText": "我的工资条",
+                "enablePullDownRefresh": false
+            }
+            
+        }
+        ,{
+            "path" : "pages/tabbar/myInformation/myContract/myContract",
+            "style" :                                                                                    
+            {
+                "navigationBarTitleText": "我的劳动合同",
+                "enablePullDownRefresh": false
+            }
+            
+        }
+        ,{
+            "path" : "pages/tabbar/myInformation/mySalary/salaryDetails/salaryDetails",
+            "style" :                                                                                    
+            {
+                "navigationBarTitleText": "工资条详情",
+                "enablePullDownRefresh": false
+            }
+            
+        }
+        ,{
+            "path" : "pages/enterProject/uploadCertifications/uploadCertifications",
+            "style" :                                                                                    
+            {
+                "navigationBarTitleText": "个人身份证上传",
+                "enablePullDownRefresh": false
+            }
+            
+        }
+        ,{
+            "path" : "pages/tabbar/workStation/documentsManage/documentsManage",
+            "style" :                                                                                    
+            {
+                "navigationBarTitleText": "资料管理",
+                "enablePullDownRefresh": false
+            }
+            
+        }
+        ,{
+            "path" : "pages/tabbar/workStation/outWorkSpace/outWorkSpace",
+            "style" :                                                                                    
+            {
+                "navigationBarTitleText": "退场信息登记",
+                "enablePullDownRefresh": false
+            }
+            
+        }
+        ,{
+            "path" : "pages/tabbar/workStation/askForApprovalByMe/askForApprovalByMe",
+            "style" :                                                                                    
+            {
+                "navigationBarTitleText": "我发起的审批",
+                "enablePullDownRefresh": false
+            }
+            
+        }
+        ,{
+            "path" : "pages/tabbar/workStation/oAApproval/undoApproval/undoApproval",
+            "style" :                                                                                    
+            {
+                "navigationBarTitleText": "待处理工作",
+                "enablePullDownRefresh": false
+            }
+            
+        }
+        ,{
+            "path" : "pages/tabbar/workStation/oAApproval/doneApproval/doneApproval",
+            "style" :                                                                                    
+            {
+                "navigationBarTitleText": "已处理工作",
+                "enablePullDownRefresh": false
+            }
+            
+        }
+        ,{
+            "path" : "pages/tabbar/workStation/oAApproval/details/workOutDetails",
+            "style" :                                                                                    
+            {
+                "navigationBarTitleText": "离场审批",
+                "enablePullDownRefresh": false
+            }
+            
+        }
+        ,{
+            "path" : "pages/tabbar/workStation/oAApproval/details/workInDetails",
+            "style" :                                                                                    
+            {
+                "navigationBarTitleText": "入场审批",
+                "enablePullDownRefresh": false
+            }
+            
+        }
+        ,{
+            "path" : "pages/tabbar/workStation/oAApproval/details/salaryApprovalDetails",
+            "style" :                                                                                    
+            {
+                "navigationBarTitleText": "工资审批",
+                "enablePullDownRefresh": false
+            }
+            
+        }
+    ],
+	"globalStyle": {
+		"navigationBarTextStyle": "white",
+		"navigationBarTitleText": "uni-app",
+		"navigationBarBackgroundColor": "#54b4fe",
+		"backgroundColor": "#FFFFFF"
+	},
+	"tabBar": {
+		"color": "#7A7E83",
+		"selectedColor": "#0c87de",
+		"borderStyle": "black",
+		"backgroundColor": "#ffffff",
+		"height": "50px",
+		"fontSize": "10px",
+		"iconWidth": "24px",
+		"spacing": "3px",
+		"list": [
+			{
+				"pagePath": "pages/tabbar/workStation/workStation",
+				"iconPath": "static/define-icon/gongzuotai_unactive.png",
+				"selectedIconPath": "static/define-icon/gongzuotai_active.png",
+				"text": "工作台"
+			},
+			{
+				"pagePath": "pages/tabbar/myInformation/myInformation",
+				"iconPath": "static/define-icon/wode_unactive.png",
+				"selectedIconPath": "static/define-icon/wode_active.png",
+				"text": "我"
+		}]
+		// "midButton": {
+		// 	"width": "80px",
+		// 	"height": "50px",
+		// 	"text": "文字",
+		// 	"iconPath": "static/image/midButton_iconPath.png",
+		// 	"iconWidth": "24px",
+		// 	"backgroundImage": "static/templateHL.png"
+		// }
+	}
+}

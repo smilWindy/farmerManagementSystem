@@ -1,0 +1,36 @@
+
+page {
+        width: 100%;
+        height: 100%;
+        display: -webkit-box;
+        display: -webkit-flex;
+        display: flex;
+        /* align-items: center; */
+        -webkit-box-pack: center;
+        -webkit-justify-content: center;
+                justify-content: center;
+        background-color: #fff;
+}
+.login-box {
+        position: relative;
+        max-width: 420px;
+        -webkit-box-flex: 1;
+        -webkit-flex: 1;
+                flex: 1;
+        padding: 140px 35px 0;
+        margin: 0 auto;
+        overflow: hidden;
+}
+.uni-button {
+        width: 184px;
+}
+.btn_define{
+		padding: 10px 0;
+		margin-left: 2px;
+}
+.uni-container .item_define{
+		display: -webkit-box;
+		display: -webkit-flex;
+		display: flex;
+}
+

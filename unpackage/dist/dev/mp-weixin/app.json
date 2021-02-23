@@ -1,0 +1,60 @@
+{
+  "pages": [
+    "pages/login/login",
+    "pages/init/init",
+    "pages/tabbar/workStation/workStation",
+    "pages/tabbar/myInformation/myInformation",
+    "pages/enterProject/enterProject",
+    "pages/enterProject/realNameAuthentication/realNameAuthentication",
+    "pages/tabbar/workStation/workAttendence/workAttendence",
+    "pages/tabbar/workStation/oAApproval/oAApproval",
+    "pages/tabbar/workStation/askForLeave/askForLeave",
+    "pages/tabbar/workStation/overWork/overWork",
+    "pages/tabbar/myInformation/myAttendence/myAttendence",
+    "pages/tabbar/myInformation/mySalary/mySalary",
+    "pages/tabbar/myInformation/myContract/myContract",
+    "pages/tabbar/myInformation/mySalary/salaryDetails/salaryDetails",
+    "pages/enterProject/uploadCertifications/uploadCertifications",
+    "pages/tabbar/workStation/documentsManage/documentsManage"
+  ],
+  "subPackages": [],
+  "window": {
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "uni-app",
+    "navigationBarBackgroundColor": "#54b4fe",
+    "backgroundColor": "#FFFFFF"
+  },
+  "tabBar": {
+    "color": "#7A7E83",
+    "selectedColor": "#0c87de",
+    "borderStyle": "black",
+    "backgroundColor": "#ffffff",
+    "height": "50px",
+    "fontSize": "10px",
+    "iconWidth": "24px",
+    "spacing": "3px",
+    "list": [
+      {
+        "pagePath": "pages/tabbar/workStation/workStation",
+        "iconPath": "static/define-icon/gongzuotai_unactive.png",
+        "selectedIconPath": "static/define-icon/gongzuotai_active.png",
+        "text": "工作台"
+      },
+      {
+        "pagePath": "pages/tabbar/myInformation/myInformation",
+        "iconPath": "static/define-icon/wode_unactive.png",
+        "selectedIconPath": "static/define-icon/wode_active.png",
+        "text": "我"
+      }
+    ],
+    "midButton": {
+      "width": "80px",
+      "height": "50px",
+      "text": "文字",
+      "iconPath": "static/image/midButton_iconPath.png",
+      "iconWidth": "24px",
+      "backgroundImage": "static/templateHL.png"
+    }
+  },
+  "usingComponents": {}
+}
