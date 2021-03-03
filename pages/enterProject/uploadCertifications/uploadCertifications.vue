@@ -30,9 +30,10 @@
 				</view>
 			</view>
 		</view>
-		<button class="btn_submit" type="primary" @click="submitToApproval">
-			提交材料审核
-		</button>
+		<view class="btn_container">
+			<!-- <button type="default" class="opr_btn" @click="saveResources">保存材料</button> -->
+			<button type="default" :disabled="loading" class="opr_btn"  @click="submitToApproval">保存并提交审核</button>
+		</view>
 	</view>
 </template>
 
@@ -42,98 +43,232 @@
 	export default {
 		data() {
 			return {
+				loading: false,
+				globalUrl: store.state.globalUrl,
+				personInfoData:store.state.user.userInfo,
+				choosedImagesPaths:[],
+				header:{},
+				count:0,
+				examineFormData:{
+					userId: store.state.user.userInfo.userId,
+					userName: store.state.user.userInfo.nickName,
+					deptId: store.state.user.userInfo.deptId,
+					deptName:store.state.user.userInfo.dept.deptName,
+					examineType:'0'
+				},
 				submitImageArray:[], // 提交审核的图片数组
 				choosedImagesPathsArray:['',''], //用户选择的图片数组，只做图片预览使用，因为这个数组中可能会有重复图片，所以只用作图片预览
 				headSideImagePath: '', //身份证头像面
 				iconSideImagePath: '', // 身份证国徽面
-				header: {
-					"content-type": "multipart/form-data"
-				},
+				header: {},
 				formData:{},
 				url: "", //图片上传的服务器地址
 				
 			};
 		},
+		onLoad: function (option) { //option为object类型，会序列化上个页面传递的参数
+			console.log(option)
+			
+		},
 		methods:{
+			// 保存并提交材料审核
 			submitToApproval(){
 				let _this = this;
+				_this.loading = true;
 				_this.submitImageArray = [];
 				_this.submitImageArray.push(_this.headSideImagePath);
 				_this.submitImageArray.push(_this.iconSideImagePath);
 				console.log(_this.submitImageArray);
+				_this.confirmUpload(_this.submitImageArray);
+				// for (let i = 0; i < _this.submitImageArray.length; i++) {
+				// 	let item = _this.submitImageArray[i];
+				// 	let base64Item = _this.pathToBase64(item);
+				// }
+			},
+			confirmUpload(){
+				let _this = this;
+				_this.count = 0;
+				// 身份证：0
 				for (let i = 0; i < _this.submitImageArray.length; i++) {
 					let item = _this.submitImageArray[i];
-					let base64Item = _this.pathToBase64(item);
-					// let subUrl = item;
-					// _this.asyncUploadMethod(subUrl, i, (res) => {
-					// 	if (res) {
-					// 		console.log(res);
-					// 	}
-					// });
+					let subUrl = item;
+					_this.asyncUploadMethod(subUrl, i,'0');
 				}
 			},
-			// base64图片上传
-			base64ImageUpload(base64Image){
-				// if(base64Image == undefined){
-				// 	return;
-				// }
-				console.log(base64Image)
-				let _this = this;
-				let params = {
+			asyncUploadMethod(url, i,resourcesType) {
+				const _this = this;
+				_this.header.Authorization = store.state.user.token;
+				_this.header.contentType = "multipart/form-data";
+				console.log(_this.header);
+				uni.uploadFile({
+					url: _this.globalUrl+'/common/upload',
+					filePath: url,
+					name: 'file',
+					header: _this.header,
+					// formData: _this.formData, //请求中的其他数据
+					success: (uploadFileRes) => {
+						let fileInfo = JSON.parse(uploadFileRes.data);
+						_this.saveFileToResources(fileInfo,resourcesType);
+					},
+					fail: (e) => {
+						console.log(e);
+					},
+					complete: () => {
+					}
+				});
+			},
+			// 将返回的文件内容存到资源表
+			saveFileToResources(fileInfo,resourcesType){
+				let _this=this;
+				let suffix = fileInfo.fileName.split('.')[1];
+				let resourceParams = {
 					userId: store.state.user.userInfo.userId,
 					deptId: store.state.user.userInfo.deptId,
-					resourcesType: '0', //身份证
-					resources: base64Image+''
-				}
-				_this.sendRequestOfDefine('/system/resources',params,{}).then(res =>{
-					console.log("文件上传接口")
-					console.log(res);
+					createBy: store.state.user.userInfo.userId,
+					createTime:new Date().getTime(),
+					suffix: suffix,
+					resources: fileInfo.fileName,
+					resourcesType: resourcesType
+				};
+				_this.sendRequestOfDefine('/system/resources',resourceParams,{}).then(({data})=>{
+					_this.count++;
+					if(_this.count == _this.submitImageArray.length){
+						// uni.showToast({
+						// 	title: "资料上传成功"
+						// });
+						_this.approvalResources();
+					}
+				});
+			},
+			// 将材料提交审批
+			approvalResources(){
+				let _this = this;
+				let examineParams = {
+					userId: store.state.user.userInfo.userId,
+					userName: store.state.user.userInfo.nickName,
+					deptId: store.state.user.userInfo.deptId,
+					deptName:store.state.user.userInfo.dept.deptName,
+					examineType:'0' //入场审批
+				};
+				_this.sendRequestOfDefine('/system/examine',examineParams,{}).then(({data}) =>{
+					if(data.code == 200){
+						uni.showToast({
+							title:"入场申请已提交，请等待审批"
+						});
+						_this.loading = false;
+						// uni.navigateBack({
+							
+						// })
+					}
 				}).catch(err => {
 					console.log(err)
 				})
 			},
-			// 图片上传接口
-			asyncUploadMethod(url, i, callback) {
-				const _this = this;
-				uni.uploadFile({
-					url: _this.url,
-					filePath: url,
-					name: 'file',
-					header: _this.headers,
-					formData: _this.formData, //请求中的其他数据
-					success: (uploadFileRes) => {
-						console.log(uploadFileRes)
-						// if (uploadFileRes.statusCode == 200) {
-						// 	let res = JSON.parse(uploadFileRes.data);
-						// 	/*注意 如果返回的结果字段不一样，请在这里做修改[res.code]*/
-						// 	if (res.code === 0 || res.code === '0') {
-						// 		//成功情况下
-						// 		_this.imgArray[i].result = true;
-						// 		res.code = 0;
-						// 		_this.imgArray[i].url = res.url; //这里
-						// 		callback(res.url);
-						// 	} else {
-						// 		_this.imgArray[i].result = false;
-						// 		_this.tipObj.prompt = "上传失败，请检查！";
-						// 		_this.tipObj.typeColor = _this.tipObj.error;
-						// 	}
-						// } else {
-						// 	_this.imgArray[i].result = false;
-						// }
-					},
-					fail: (e) => {
-						// _this.imgArray[i].result = false;
-						// _this.tipObj.prompt = "上传失败，请检查！";
-						// _this.tipObj.typeColor = _this.tipObj.error;
-						// console.log(e);
-					},
-					complete: () => {
-						// _this.imgArray[i].upload = true;
-						// _this.startUpload = false;
-						// _this.$forceUpdate();
-					}
-				});
-			},
+			// // 保存身份证材料
+			// saveResources(){
+			// 	let _this = this;
+			// 	_this.submitImageArray = [];
+			// 	_this.submitImageArray.push(_this.headSideImagePath);
+			// 	_this.submitImageArray.push(_this.iconSideImagePath);
+			// 	console.log(_this.submitImageArray);
+			// 	for (let i = 0; i < _this.submitImageArray.length; i++) {
+			// 		let item = _this.submitImageArray[i];
+			// 		let base64Item = _this.pathToBase64(item);
+			// 		// let subUrl = item;
+			// 		// _this.asyncUploadMethod(subUrl, i, (res) => {
+			// 		// 	if (res) {
+			// 		// 		console.log(res);
+			// 		// 	}
+			// 		// });
+			// 	}
+			// },
+			// pathToBase64(path){
+			// 	let _this = this;
+			// 	pathToBase64(path).then(base64 => {
+			// 		_this.base64ImageUpload(base64)
+			// 	  }).catch(error => {
+			// 	    console.error(error)
+			// 	})
+			// },
+			// // base64图片上传
+			// base64ImageUpload(base64Image){
+			// 	// if(base64Image == undefined){
+			// 	// 	return;
+			// 	// }
+			// 	console.log(base64Image)
+			// 	let _this = this;
+			// 	let params = {
+			// 		userId: store.state.user.userInfo.userId,
+			// 		deptId: store.state.user.userInfo.deptId,
+			// 		resourcesType: '0', //身份证
+			// 		resources: base64Image+'',
+			// 		suffix: ''
+			// 	};
+			// 	_this.sendRequestOfDefine('/system/resources',params,{}).then(res =>{
+			// 		console.log("文件上传接口")
+			// 		console.log(res);
+			// 		_this.approvalResources();
+			// 	}).catch(err => {
+			// 		console.log(err)
+			// 	})
+			// },
+			// // 将材料提交审批
+			// approvalResources(){
+			// 	console.log("11111111111")
+			// 	let _this = this;
+			// 	_this.sendRequestOfDefine('/system/examine',_this.examineFormData,{}).then(({data}) =>{
+			// 		if(data.code == 200){
+			// 			uni.showToast({
+			// 				title:"退场申请已提交，请等待审批"
+			// 			})
+			// 		}
+			// 	}).catch(err => {
+			// 		console.log(err)
+			// 	})
+			// },
+			
+			// // 图片上传接口
+			// asyncUploadMethod(url, i, callback) {
+			// 	const _this = this;
+			// 	uni.uploadFile({
+			// 		url: _this.url,
+			// 		filePath: url,
+			// 		name: 'file',
+			// 		header: _this.headers,
+			// 		formData: _this.formData, //请求中的其他数据
+			// 		success: (uploadFileRes) => {
+			// 			console.log(uploadFileRes)
+			// 			// if (uploadFileRes.statusCode == 200) {
+			// 			// 	let res = JSON.parse(uploadFileRes.data);
+			// 			// 	/*注意 如果返回的结果字段不一样，请在这里做修改[res.code]*/
+			// 			// 	if (res.code === 0 || res.code === '0') {
+			// 			// 		//成功情况下
+			// 			// 		_this.imgArray[i].result = true;
+			// 			// 		res.code = 0;
+			// 			// 		_this.imgArray[i].url = res.url; //这里
+			// 			// 		callback(res.url);
+			// 			// 	} else {
+			// 			// 		_this.imgArray[i].result = false;
+			// 			// 		_this.tipObj.prompt = "上传失败，请检查！";
+			// 			// 		_this.tipObj.typeColor = _this.tipObj.error;
+			// 			// 	}
+			// 			// } else {
+			// 			// 	_this.imgArray[i].result = false;
+			// 			// }
+			// 		},
+			// 		fail: (e) => {
+			// 			// _this.imgArray[i].result = false;
+			// 			// _this.tipObj.prompt = "上传失败，请检查！";
+			// 			// _this.tipObj.typeColor = _this.tipObj.error;
+			// 			// console.log(e);
+			// 		},
+			// 		complete: () => {
+			// 			// _this.imgArray[i].upload = true;
+			// 			// _this.startUpload = false;
+			// 			// _this.$forceUpdate();
+			// 		}
+			// 	});
+			// },
 			chooseImage(flag){
 				var _this = this;
 				uni.chooseImage({
@@ -178,19 +313,29 @@
 					}
 				});
 			},
-			pathToBase64(path){
-				let _this = this;
-				pathToBase64(path).then(base64 => {
-					_this.base64ImageUpload(base64)
-				  }).catch(error => {
-				    console.error(error)
-				})
-			}
 		}
 	}
 </script>
 
 <style lang="scss" scoped>
+	.btn_container{
+		display: flex;
+		flex-direction: row;
+		justify-content: space-between;
+		position: fixed;
+		bottom: 0;
+		width: 100%;
+		background: #fff;
+		padding: 5px;
+		.opr_btn{
+			background: #54b4fe;
+			color: #fff;
+		}
+		.back_btn{
+			background: orange;
+			color: #fff;
+		}
+	}
 	.btn_submit{
 		margin: 0 20px;
 	}

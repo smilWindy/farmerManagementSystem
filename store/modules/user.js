@@ -15,8 +15,6 @@ export default {
     },
     mutations: {
         SET_TOKEN: (state, token) => {
-			console.log("1111");
-			console.log(token)
             state.token = token
             // state.tokenExpired = tokenExpired
             // uni.setStorageSync('uni_id_token', token)

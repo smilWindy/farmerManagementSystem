@@ -1,60 +1,104 @@
 <template>
 	<view class="undo_approval_container">
-		<uni-list>
+		<uni-list v-if="undoApprovalList.length > 0">
 			<view class="" v-for="(item,index) in undoApprovalList" :key="index">
-				<uni-list-item clickable=true @click="turnToDetailsPage('workInspace')" v-if="item.noteType == 'workInspace'" :title="item.typeText" :note="'申请时间:'+item.approvalTime"
+				<uni-list-item :clickable="true" @click="turnToDetailsPage(item)" v-if="item.examineType == '0'" title="入场申请" 
+				:note="'申请时间:'+item.createTime"
 				thumb="/static/define-icon/jinchangn.png"
-				thumb-size="lg" :rightText="item.approvalName" showArrow="true">
+				thumb-size="lg" :rightText="item.deptName +'/'+item.userName" showArrow="true">
 				</uni-list-item>
-				<uni-list-item clickable=true @click="turnToDetailsPage('workOutspace')" v-if="item.noteType == 'workOutspace'" :title="item.typeText" :note="'申请时间:'+item.approvalTime"
+				<uni-list-item :clickable="true" @click="turnToDetailsPage(item)" v-if="item.examineType == '1'" title="退场申请" 
+				:note="'申请时间:'+item.createTime"
 				thumb="/static/define-icon/tuichu.png"
-				thumb-size="lg" :rightText="item.approvalName" showArrow="true">
+				thumb-size="lg" :rightText="item.deptName +'/'+item.userName" showArrow="true">
 				</uni-list-item>
-				<!-- <uni-list-item clickable="true" @click="turnToDetailsPage('salaryApproval')" v-if="item.noteType == 'salaryApproval'" :title="item.typeText" :note="'申请时间:'+item.approvalTime"
-				thumb="/static/define-icon/gzsh.png"
-				thumb-size="lg" :rightText="item.approvalName" showArrow="true">
-				</uni-list-item> -->
 			</view>
 		</uni-list>
+		<view class="" v-if="undoApprovalList.length == 0">
+			暂无已处理工作
+		</view>
 	</view>
 </template>
 
 <script>
+	import store from '@/store';
 	export default {
 		data() {
 			return {
-				undoApprovalList:[
-					{
-						typeText: "民工进场申请", //审批类型名称
-						noteType: 'workInspace', //审批类型
-						approvalTime: "2021-02-10 10:00:35", //申请时间
-						approvalName: '张三', //申请人姓名
-						approvalID: 'assadd-2423423-2323rwe', //申请人ID
-					},
-					{
-						typeText: "民工退场申请", //审批类型名称
-						noteType: 'workOutspace', //审批类型
-						approvalTime: "2021-02-10 10:00:35", //申请时间
-						approvalName: '李四', //申请人姓名
-						approvalID: 'assadd-2423423-2323rwe', //申请人ID
-					},
-					{
-						typeText: "民工工资发放申请", //审批类型名称
-						noteType: 'salaryApproval', //审批类型
-						approvalTime: "2021-02-10 10:00:35", //申请时间
-						approvalName: '赵某某', //申请人姓名
-						approvalID: 'assadd-2423423-2323rwe', //申请人ID
-					}
-				]
+				roles: store.state.user.roles,
+				role: null,
+				userId: store.state.user.userInfo.userId,
+				deptId: store.state.user.userInfo.deptId,
+				undoApprovalList:[]
 			};
 		},
+		created() {
+			this.undoApprovalList = [];
+			this.role = this.$getRole(this.roles);
+			this.selectEnterSpaceApproval(this.role.roleKey);
+			this.selectOutSpaceApproval(this.role.roleKey);
+			console.log(this.roles);
+			console.log(this.role);
+		},
 		methods:{
-			turnToDetailsPage(approvalType){
-				console.log(approvalType);
-				switch(approvalType){
-					case 'workInspace':
+			// 根据用户ID查询入场审批
+			selectEnterSpaceApproval(roleKey){
+				let _this = this;
+				let params = {
+					// deptId: _this.deptId,
+					examineType: '0',
+				}
+				switch(roleKey){
+					case "nmg":
+						// params.userId = _this.userId;
+						break;
+					case "sgd":
+						params.constructionTeamExamine = '0';
+						break;
+					case "xmb":
+						params.constructionTeamExamine = '1'; //如果是项目部审批，则需要加上施工队的审批状态为1
+						params.projectDepartmenExamine = '0';
+						break;
+				}
+				_this.sendRequestOfDefine('/system/examine/list',params,{},'GET').then(res=>{
+					console.log(res);
+					for(let i=0; i<res.data.rows.length; i++){
+						_this.undoApprovalList.push(res.data.rows[i]);
+					}
+					console.log(_this.undoApprovalList)
+					
+				})
+			},
+			// 根据用户ID查询退场审批
+			selectOutSpaceApproval(roleKey){
+				let _this = this;
+				let params = {
+					examineType: '1'
+				}
+				switch(roleKey){
+					case "nmg":
+						// params.userId = _this.userId;
+						break;
+					case "sgd":
+						params.constructionTeamExamine = '0';
+						break;
+					case "xmb":
+						params.constructionTeamExamine = '1'; //如果是项目部审批，则需要加上施工队的审批状态为1
+						params.projectDepartmenExamine = '0';
+						break;
+				}
+				_this.sendRequestOfDefine('/system/examine/list',params,{},'GET').then(res=>{
+					for(let i=0; i<res.data.rows.length; i++){
+						_this.undoApprovalList.push(res.data.rows[i]);
+					}
+					console.log(res);
+				})
+			},
+			turnToDetailsPage(item){
+				switch(item.examineType){
+					case '0':
 						uni.navigateTo({
-							url: '../details/workInDetails',
+							url: '../details/workInDetails?userId='+item.userId+'&deptId='+item.deptId+'&id='+item.id+'&isShowBtn='+'true',
 							success: res => {},
 							fail: (err) => {
 								console.log(err);
@@ -62,9 +106,9 @@
 							complete: () => {}
 						});
 						break;
-					case 'workOutspace':
+					case '1':
 						uni.navigateTo({
-							url: '../details/workOutDetails',
+							url: '../details/workOutDetails?userId='+item.userId+'&deptId='+item.deptId+'&id='+item.id+'&isShowBtn='+'true',
 							success: res => {},
 							fail: (err) => {
 								console.log(err)
@@ -74,7 +118,7 @@
 						break;
 					case 'salaryApproval':
 						uni.navigateTo({
-							url: '../details/salaryApprovalDetails',
+							url: '../details/salaryApprovalDetails?userId='+item.userId+'&deptId='+item.deptId+'&id='+item.id+'&isShowBtn='+'true',
 							success: res => {},
 							fail: () => {},
 							complete: () => {}

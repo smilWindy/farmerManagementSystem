@@ -1,17 +1,17 @@
 <template>
 	<view class="outWorkSpace_container">
 		<uni-forms ref="form" class="form_outWorkSpace">
-			<uni-forms-item label="姓名" name="username" labelWidth="100">
-				<input ref="usernameInput" @confirm="confirmForm('username',$event.detail.value)" class="uni-input-border" type="text" placeholder="输入姓名"
-				 @blur="binddata('username',$event.detail.value)" />
+			<uni-forms-item label="姓名" name="userName" labelWidth="100">
+				<input v-model="personInfoData.nickName" @confirm="confirmForm('personInfoData.nickName',$event.detail.value)" class="uni-input-border" type="text" placeholder="输入姓名"
+				 @blur="binddata('personInfoData.nickName',$event.detail.value)" />
 			</uni-forms-item>
-			<uni-forms-item label="性别" class="icon-container" name="userSex" labelWidth="100">
-				<radio-group name="userSex">
+			<uni-forms-item label="性别" class="icon-container" name="usersex" labelWidth="100">
+				<radio-group v-model="personInfoData.sex" name="personInfoData.sex" >
 					<label>
-						<radio value="man" /><text>男</text>
+						<radio value="0" /><text>男</text>
 					</label>
 					<label>
-						<radio value="woman" /><text>女</text>
+						<radio value="1" /><text>女</text>
 					</label>
 				</radio-group>
 			</uni-forms-item>
@@ -39,9 +39,9 @@
 				<input ref="usernameInput" @confirm="confirmForm('username',$event.detail.value)" class="uni-input-border" type="text" placeholder="选择工种"
 				 @blur="binddata('username',$event.detail.value)" />
 			</uni-forms-item>
-			<uni-forms-item label="个人联系方式" name="username" labelWidth="100">
-				<input ref="usernameInput" @confirm="confirmForm('username',$event.detail.value)" class="uni-input-border" type="text" placeholder="填写个人联系方式"
-				 @blur="binddata('username',$event.detail.value)" />
+			<uni-forms-item label="个人联系方式" name="phonenumber" labelWidth="100">
+				<input v-model="personInfoData.phonenumber"  @confirm="confirmForm('personInfoData.phonenumber',$event.detail.value)" class="uni-input-border" type="text" placeholder="填写个人联系方式"
+				 @blur="binddata('personInfoData.phonenumber',$event.detail.value)" />
 			</uni-forms-item>
 			<uni-forms-item label="备注" name="username" labelWidth="100">
 				<input ref="usernameInput" @confirm="confirmForm('username',$event.detail.value)" class="uni-input-border" type="text" placeholder="填写备注信息"
@@ -64,25 +64,120 @@
 					<image class="define_image" :src="item" mode="" @click="previewImages(item)"></image>
 				</view>	
 			</view>
-			<!-- <button form-type="submit">提交信息</button> -->
-			<!-- <button form-type="reset">重置信息</button> -->
+			<view class="btn_fefine">
+				<button class="uni-button uni-button-full btn_default" type="default" :disabled="loading" @click="submitForm">提交审核</button>
+			</view>
 		</uni-forms>
-		<button class="btn_define" type="primary" @click="nextToUploadCertifications">提交审核</button>
+		<!-- <button class="btn_define" type="primary" @click="nextToUploadCertifications">提交审核</button> -->
 	</view>
 </template>
 
 <script>
+	import store from '@/store';
 	import uniPopup from '@/components/uni-popup/uni-popup.vue';
 	import uniPopupDialog from '@/components/uni-popup/uni-popup-dialog.vue';
 	export default {
 		components: { uniPopup, uniPopupDialog },
 		data() {
 			return {
+				loading: false,
+				globalUrl: store.state.globalUrl,
+				personInfoData:store.state.user.userInfo,
 				choosedImagesPaths:[],
+				header:{},
+				count:0,
 				contentOfOutDegreement:"本人承诺离场后不会做有损贵项目形象的所有事情;不会向贵项目发生恶意讨薪事件;、我若不能遵守以上承诺，愿意承担一切经济、法律责任。本人保证签名真实有效。"
 			};
 		},
+		created() {
+			console.log(store.state.globalUrl)
+		},
 		methods:{
+			// 提交审核
+			submitForm(data){
+				let _this = this;
+				_this.loading = true;
+				_this.confirmUpload();
+			},
+			confirmUpload(){
+				let _this = this;
+				_this.count = 0;
+				// 退场承诺书：3
+				for (let i = 0; i < _this.choosedImagesPaths.length; i++) {
+					let item = _this.choosedImagesPaths[i];
+					let subUrl = item;
+					_this.asyncUploadMethod(subUrl, i,'3');
+				}
+			},
+			asyncUploadMethod(url, i,resourcesType) {
+				const _this = this;
+				_this.header.Authorization = store.state.user.token;
+				_this.header.contentType = "multipart/form-data";
+				uni.uploadFile({
+					url: _this.globalUrl+'/common/upload',
+					filePath: url,
+					name: 'file',
+					header: _this.header,
+					// formData: _this.formData, //请求中的其他数据
+					success: (uploadFileRes) => {
+						let fileInfo = JSON.parse(uploadFileRes.data);
+						_this.saveFileToResources(fileInfo,resourcesType);
+					},
+					fail: (e) => {
+						console.log(e);
+					},
+					complete: () => {
+					}
+				});
+			},
+			// 将返回的文件内容存到资源表
+			saveFileToResources(fileInfo,resourcesType){
+				let _this=this;
+				let suffix = fileInfo.fileName.split('.')[1];
+				let resourceParams = {
+					userId: store.state.user.userInfo.userId,
+					deptId: store.state.user.userInfo.deptId,
+					createBy: store.state.user.userInfo.userId,
+					createTime:new Date().getTime(),
+					suffix: suffix,
+					resources: fileInfo.fileName,
+					resourcesType: resourcesType
+				};
+				_this.sendRequestOfDefine('/system/resources',resourceParams,{}).then(({data})=>{
+					_this.count++;
+					console.log(_this.count)
+					if(_this.count == _this.choosedImagesPaths.length){
+						// uni.showToast({
+						// 	title: "资料上传成功"
+						// });
+						_this.approvalResources();
+					}
+				});
+			},
+			// 将材料提交审批
+			approvalResources(){
+				let _this = this;
+				let examineParams = {
+					userId: store.state.user.userInfo.userId,
+					userName: store.state.user.userInfo.nickName,
+					deptId: store.state.user.userInfo.deptId,
+					deptName:store.state.user.userInfo.dept.deptName,
+					examineType:'1' //退场审批
+				};
+				_this.sendRequestOfDefine('/system/examine',examineParams,{}).then(({data}) =>{
+					if(data.code == 200){
+						uni.showToast({
+							title:"退场申请已提交，请等待审批"
+						});
+						_this.loading = false;
+						uni.navigateBack({
+							
+						})
+					}
+				}).catch(err => {
+					console.log(err)
+				})
+			},
 			// 打开离场承诺书弹窗
 			openPopupOfDegreement(){
 				this.$refs.popupOfDegreement.open()
@@ -101,11 +196,13 @@
 			chooseImage(flag){
 				var _this = this;
 				uni.chooseImage({
-					count: 1, //默认9
+					// count: 1, //默认9
 					sizeType: ['original', 'compressed'], //可以指定是原图还是压缩图，默认二者都有
 					// sourceType: ['album'], //从相册选择
 					success: function(res) {
-						_this.choosedImagesPaths.push(res.tempFilePaths[0]);
+						for(let i=0; i<res.tempFilePaths.length; i++){
+							_this.choosedImagesPaths.push(res.tempFilePaths[i]);
+						}
 						console.log(_this.choosedImagesPaths)
 						// 预览图片
 						// _this.previewImages();
@@ -145,6 +242,7 @@
 		justify-content: space-around;
 		flex-wrap: wrap;
 		width: 100%;
+		padding: 0 0 40px 0;
 		.image_item{
 			width: 300rpx;
 			height: 300rpx;
@@ -168,6 +266,16 @@
 			bottom: 0;
 			left: 3%;
 			width: 93%;
+		}
+	}
+	.btn_fefine{
+		position: fixed;
+		bottom: 10px;
+		width: 92%;
+		.btn_default{
+			background: #54b4fe;
+			color: #fff;
+			font-size: 18px;
 		}
 	}
 </style>

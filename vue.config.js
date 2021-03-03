@@ -15,6 +15,7 @@ module.exports = {
 	  // },
 	  '/businessApi': {
 	    target: 'http://192.168.43.24:8080',
+		// target: 'http://localhost:8080',
 		changeOrigin: false,
 	    pathRewrite: {
 	      '^/businessApi':''

@@ -146,39 +146,39 @@
 				// 	url: '../enterProject/enterProject'
 				// })
 				// 本地开发测试，不联调服务
-				uni.switchTab({
-					url: '../tabbar/workStation/workStation'
-				});
+				// uni.switchTab({
+				// 	url: '../tabbar/workStation/workStation'
+				// });
 				// 登录成功进入主页，联调后台服务
 				this.formData.username = event.detail.value.username;
 				this.formData.password = event.detail.value.password;
 				this.formData.code = event.detail.value.code;
-				// this.sendRequestOfDefine('/login', this.formData,{})
-				// .then(res => {
-				// 	this.loading = false;
-				// 	console.log("登录成功后的返回结果");
-				// 	console.log(res);
-				// 	if(res.data.code == 200){
-				// 		store.commit('user/SET_TOKEN',res.data.token);
-				// 		// console.log("从store获取token："+store.state.user.token);
-				// 		this.sendRequestOfDefine('/getInfo','',{},'GET').then(res=>{
-				// 			console.log(res)
-				// 			store.commit('user/SET_USER_INFO',res.data.user);
-				// 			store.commit('user/SET_ROLES',res.data.user.roles);
-				// 			store.commit('user/SET_PERMISSIONS',res.data.permissions);
-				// 			store.commit('user/SET_ORG_INFO',res.data.user.dept);
-				// 		})
-				// 		uni.switchTab({
-				// 			url: '../tabbar/workStation/workStation'
-				// 		});
-				// 	}else if(res.data.code != 200){
-				// 		uni.showToast({
-				// 			title:res.data.msg,
-				// 			icon: ""
-				// 		})
-				// 		this.changeValidateCode();
-				// 	}
-				// })
+				this.sendRequestOfDefine('/login', this.formData,{})
+				.then(res => {
+					this.loading = false;
+					console.log("登录成功后的返回结果");
+					console.log(res);
+					if(res.data.code == 200){
+						store.commit('user/SET_TOKEN',res.data.token);
+						// console.log("从store获取token："+store.state.user.token);
+						this.sendRequestOfDefine('/getInfo','',{},'GET').then(res=>{
+							console.log(res)
+							store.commit('user/SET_USER_INFO',res.data.user);
+							store.commit('user/SET_ROLES',res.data.user.roles);
+							store.commit('user/SET_PERMISSIONS',res.data.permissions);
+							store.commit('user/SET_ORG_INFO',res.data.user.dept);
+							uni.switchTab({
+								url: '../tabbar/workStation/workStation'
+							});
+						})
+					}else if(res.data.code != 200){
+						uni.showToast({
+							title:res.data.msg,
+							icon: ""
+						})
+						this.changeValidateCode();
+					}
+				})
 			},
 			confirmForm(name, value) {
 				this.binddata(name, value)

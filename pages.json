@@ -150,7 +150,7 @@
             "path" : "pages/tabbar/workStation/documentsManage/documentsManage",
             "style" :                                                                                    
             {
-                "navigationBarTitleText": "资料管理",
+                "navigationBarTitleText": "公告发布",
                 "enablePullDownRefresh": false
             }
             
@@ -195,7 +195,7 @@
             "path" : "pages/tabbar/workStation/oAApproval/details/workOutDetails",
             "style" :                                                                                    
             {
-                "navigationBarTitleText": "离场审批",
+                "navigationBarTitleText": "民工退场审批",
                 "enablePullDownRefresh": false
             }
             
@@ -204,7 +204,7 @@
             "path" : "pages/tabbar/workStation/oAApproval/details/workInDetails",
             "style" :                                                                                    
             {
-                "navigationBarTitleText": "入场审批",
+                "navigationBarTitleText": "民工入场审批",
                 "enablePullDownRefresh": false
             }
             
@@ -214,6 +214,24 @@
             "style" :                                                                                    
             {
                 "navigationBarTitleText": "工资审批",
+                "enablePullDownRefresh": false
+            }
+            
+        }
+        ,{
+            "path" : "pages/tabbar/workStation/salaryCalculate/salaryCalculate",
+            "style" :                                                                                    
+            {
+                "navigationBarTitleText": "",
+                "enablePullDownRefresh": false
+            }
+            
+        }
+        ,{
+            "path" : "pages/tabbar/workStation/documentsManage/commonNoticeDetailInfo",
+            "style" :                                                                                    
+            {
+                "navigationBarTitleText": "公告详情",
                 "enablePullDownRefresh": false
             }
             
