@@ -6,10 +6,10 @@
 					<image src="../../../static/define-icon/default_head.png" mode=""></image>
 				</view>
 				<view class="person_info">
-					<text class="strengthen_item">{{workerInfo.userName}} | {{workerInfo.workerDivision}}</text>
+					<text class="strengthen_item">{{userInfo.nickName}} | {{userInfo.userName}}</text>
 					<!-- <text class="strengthen_item">{{workerInfo.workerDivision}}</text> -->
-					<text>所属项目部：{{workerInfo.projectName}}</text>
-					<text>所在公司名称：{{workerInfo.companyName}}</text>
+					<text>所属项目部：{{userInfo.deptId}}</text>
+					<text>所在公司名称：{{userInfo.phonenumber}}</text>
 				</view>
 			</view>
 		</view>
@@ -28,9 +28,11 @@
 </template>
 
 <script>
+	import store from '@/store';
 	export default {
 		data() {
 			return {
+				userInfo: store.state.user.userInfo,
 				workerInfo:{
 					workerDivision: "水泥工", // 工种
 					userName: "张三",

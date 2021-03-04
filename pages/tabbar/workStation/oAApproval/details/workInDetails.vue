@@ -57,8 +57,6 @@
 			};
 		},
 		onLoad: function (option) { //option为object类型，会序列化上个页面传递的参数
-			console.log('option参数');
-			console.log(option)
 			this.passData = option;
 			this.isShowBtn = option.isShowBtn;
 		},
@@ -81,7 +79,8 @@
 				let params = {
 					userId: _this.passData.userId,
 					deptId: _this.passData.deptId,
-					resourcesType: resourcesType
+					resourcesType: resourcesType,
+					status:'0'
 				};
 				_this.sendRequestOfDefine('/system/resources/list',params,{},"GET").then(res=>{
 					console.log(res)

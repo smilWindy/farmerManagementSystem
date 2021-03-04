@@ -1,20 +1,28 @@
 <template>
 	<view class="attend_common_container">
-		<view class="header_container">
-			<picker mode="date" :value="date" :start="startDate" :end="endDate" @change="bindDateChange">
-				<view>{{date}}</view>
-			</picker>
-			<uni-icons type="arrowdown" size="20" class="icon_arrowdown"></uni-icons>
-		</view>
+<!--		<view class="header_container">-->
+<!--			<picker mode="date" :value="date" :start="startDate" :end="endDate" @change="bindDateChange">-->
+<!--				<view>{{date}}</view>-->
+<!--			</picker>-->
+<!--			<uni-icons type="arrowdown" size="20" class="icon_arrowdown"></uni-icons>-->
+<!--		</view>-->
 		<view class="attendence_container">
-			<view v-if="isClickWork" class="tip_container">
-				<text class="tip_title">上班已打卡</text>
-				<view class="tip_info">
-					<text>打卡时间：</text><text>{{workClickTime}}</text>
+			<view class="tip_container">
+				<view class="" v-if="!isClickWork">
+					<text class="tip_title">下班</text>
+					<view class="tip_info">
+						<text>未打卡</text>
+					</view>
+				</view>
+				<view v-if="isClickWork">
+					<text class="tip_title">上班已打卡</text>
+					<view class="tip_info">
+						<text>打卡时间：</text><text>{{workClickTime}}</text>
+					</view>
 				</view>
 			</view>
 			<view class="tip_container">
-				<view class="">
+				<view class="" v-if="!isClickDown">
 					<text class="tip_title">下班</text>
 					<view class="tip_info">
 						<text>未打卡</text>
@@ -42,6 +50,7 @@
 </template>
 
 <script>
+	import store from '@/store';
 	let mapSearch = weex.requireModule('mapSearch')
 	export default {
 		data() {
@@ -49,14 +58,29 @@
 				format: true
 			})
 			return {
+				userInfo: store.state.user.userInfo,
 				date: currentDate,
-				clickTip: "下班打卡",
-				isClickWork: true, // 是否上班打卡
+				clickTip: "",
+				isClickWork: false, // 是否上班打卡
 				isClickDown: false, // 是否下班打卡
 				currentLocation: "" ,// 当前所处位置
 				currentTime: '', // 当前时间
 				workClickTime: '', // 上班打卡时间
 				afterWorkClickTime: '', // 下班打卡时间
+				attendenceParams:{
+					workInTime:'',
+					workInLocation:'',
+					workOffTime:'',
+					workOffLocation:'',
+					userId:store.state.user.userInfo.userId,
+					userName:store.state.user.userInfo.nickName,
+					deptId:store.state.user.userInfo.deptId,
+					status:'0',
+					createBy:store.state.user.userInfo.userId,
+					createTime: new Date().getTime(),
+					updateBy:'',
+					updateTime:'',
+				}
 			}
 		},
 		computed: {
@@ -69,9 +93,49 @@
 		},
 		created(){
 			setInterval(this.dynamicCurrentTime,1000);
+			this.workStatusInit();
 			this.getCurrentLocation();
 		},
 		methods: {
+			clickChangeStatus(){
+				let _this = this;
+				if(_this.isClickWork){
+					_this.offWork();
+				}else {
+					_this.goToWork();
+				}
+			},
+			//上班打卡
+			goToWork(){
+				let _this = this;
+				_this.attendenceParams.workInLocation = _this.currentLocation;
+				_this.attendenceParams.workInTime = _this.currentTime;
+				_this.sendRequestOfDefine('/system/statics',_this.attendenceParams,{}).then(({data})=>{
+					console.log(data);
+					_this.isClickWork = true;
+				})
+			},
+			//下班打卡
+			offWork(){
+				let _this = this;
+				//需要查询出 attendenceId,查出当前用户当天的考勤数据
+				let params = {
+					createTime: _this.date,
+					userId:store.state.user.userInfo.userId,
+					status:'0'
+				};
+				_this.sendRequestOfDefine('/system/statics/list',params,{},"get").then(({data})=>{
+					console.log(data);
+					data.rows[0].attendenceParams.workOffLocation = _this.currentLocation;
+					data.rows[0].attendenceParams.workOffTime = _this.currentTime;
+					data.rows[0].attendenceParams.updateBy = store.state.user.userInfo.userId;
+					data.rows[0].attendenceParams.updateTime = new Date().getTime();
+					_this.sendRequestOfDefine('/system/statics',data.rows[0],{},"PUT").then(({data})=>{
+						console.log(data);
+						_this.isClickDown = true;
+					})
+				})
+			},
 			// 获取当前所处位置
 			getCurrentLocation(){
 				let _this = this;
@@ -104,9 +168,17 @@
 					// })  
 				})  
 			}, 
-			// 上下班打卡
-			clickChangeStatus(){
-				
+			// 上下班打卡状态切换
+			workStatusInit(){
+				let _this = this;
+				if(_this.isClickWork){
+					_this.clickTip = '下班打卡';
+				}else {
+					_this.clickTip = '上班打卡';
+				}
+				if(_this.isClickDown && _this.isClickWork ){
+					_this.clickTip = '更新打卡';
+				}
 			},
 			
 			dynamicCurrentTime(){

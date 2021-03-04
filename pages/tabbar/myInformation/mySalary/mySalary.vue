@@ -9,14 +9,15 @@
 		</view>
 		<view class="">
 			<uni-list>
-				<uni-list-item v-for="(listItem, key1) in salaryList" :key="key1 + Math.random()"  :title="listItem.title" :rightText="listItem.rightText" note="点击可查看工资详情" 
-					thumb="https://img-cdn-qiniu.dcloud.net.cn/new-page/uni.png" clickable showArrow @click="clickToSalaryDetails($event)"></uni-list-item>
+				<uni-list-item v-for="(listItem, key1) in salaryList" :key="key1 + Math.random()"  :title="listItem.createTime" :rightText="listItem.netPayment+'元'" note="点击可查看工资详情"
+					thumb="https://img-cdn-qiniu.dcloud.net.cn/new-page/uni.png" clickable showArrow @click="clickToSalaryDetails(listItem)"></uni-list-item>
 			</uni-list>
 		</view>
 	</view>
 </template>
 
 <script>
+	import store from '@/store';
 	export default {
 		data() {
 			const currenYear = this.getDate({
@@ -24,35 +25,42 @@
 			})
 			return {
 				selectYear: currenYear,
-				salaryList: [
-					{
-						title: '2020年3月',
-						rightText: '12500元'
-					},
-					{
-						title: '2020年4月',
-						rightText: '12500元'
-					},
-					{
-						title: '2020年5月',
-						rightText: '12500元'
-					}
-				]
+				salaryList:[],
 				
 			}
 		},
+		created(){
+			this.selectSalaryList();
+		},
 		methods: {
+			//查询工资条list
+			selectSalaryList(){
+				let _this = this;
+				let params = {
+					userId:store.state.user.userInfo.userId,
+					status:'0',
+					salaryReleaseTime: _this.selectYear
+				}
+				_this.sendRequestOfDefine('/system/salary/list',params,{},"GET").then(({data})=>{
+					console.log(data);
+					if(data.code == 200){
+						_this.salaryList = data.rows;
+					}
+
+				})
+			},
 			// 跳转到工资详情页
-			clickToSalaryDetails(e){
+			clickToSalaryDetails(salaryId){
 				uni.navigateTo({
-					url: './salaryDetails/salaryDetails',
+					url: './salaryDetails/salaryDetails?salaryId='+listItem.salaryId,
 					success: res => {},
 					fail: () => {},
 					complete: () => {}
 				});
 			},
 			bindDateChange: function(e) {
-				this.selectYear = e.target.value
+				this.selectYear = e.target.value;
+				this.selectSalaryList();
 			},
 			change(e) {},
 			getDate(type) {
